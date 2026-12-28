@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 響應式視口設定，確保在手機、平板與電腦上皆能完美顯示 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>67的遊戲基地 | 選擇你的戰場</title>
+  <!-- 引入 Google Fonts 增添電玩科技感字體與繁體中文清晰度 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       全域變數與賽博龐克配色系統
+       ========================================= */
+    :root {
+      --bg-deep: #070a14;
+      --bg-card: rgba(16, 23, 42, 0.78);
+      --neon-cyan: #00f3ff;
+      --neon-magenta: #ff00c8;
+      --neon-purple: #9d4edd;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    /* 基礎重置與盒模型 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      /* 深色科技漸層背景 */
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 243, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 0, 200, 0.14), transparent 40%),
+        linear-gradient(180deg, #070a14 0%, #0d1326 50%, #070a14 100%);
+    }
+
+    /* 背景賽博龐克動態網格裝飾 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 主要內容容器 */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* =========================================
+       頁首與主標題區塊
+       ========================================= */
+    .hero-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    /* 狀態徽章 */
+    .lobby-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+      margin-bottom: 1.25rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan);
+      animation: pulse 1.8s infinite;
+    }
+
+    /* 主標題：67的遊戲基地 */
+    .main-title {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+      font-size: clamp(2.3rem, 6vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, #ffffff 0%, var(--neon-cyan) 45%, var(--neon-magenta) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.35));
+    }
+
+    /* 副標題 */
+    .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       遊戲卡片網格排版 (RWD)
+       ========================================= */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem;
+      align-items: stretch;
+    }
+
+    /* 遊戲卡片基礎樣式 */
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 2.25rem 2rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease;
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease-out backwards;
+    }
+
+    .game-card:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    /* 卡片頂部霓虹光條 */
+    .game-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      opacity: 0.85;
+      transition: opacity 0.35s ease, height 0.35s ease;
+    }
+
+    /* 卡片一：霓虹青色主題 */
+    .card-rps::before {
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    }
+
+    .card-rps:hover {
+      transform: translateY(-10px);
+      border-color: rgba(0, 243, 255, 0.65);
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.6),
+        0 0 30px rgba(0, 243, 255, 0.28),
+        inset 0 0 20px rgba(0, 243, 255, 0.06);
+    }
+
+    /* 卡片二：霓虹紫紅主題 */
+    .card-dice::before {
+      background: linear-gradient(90deg, transparent, var(--neon-magenta), transparent);
+    }
+
+    .card-dice:hover {
+      transform: translateY(-10px);
+      border-color: rgba(255, 0, 200, 0.65);
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.6),
+        0 0 30px rgba(255, 0, 200, 0.28),
+        inset 0 0 20px rgba(255, 0, 200, 0.06);
+    }
+
+    /* 卡片內部標籤 */
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .card-rps .card-tag {
+      color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.12);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+    }
+
+    .card-dice .card-tag {
+      color: #ff66de;
+      background: rgba(255, 0, 200, 0.12);
+      border: 1px solid rgba(255, 0, 200, 0.3);
+    }
+
+    .player-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 圖示展示框 */
+    .icon-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 112px;
+      margin-bottom: 1.5rem;
+      border-radius: 18px;
+      font-size: 3.1rem;
+      letter-spacing: 0.2rem;
+      transition: transform 0.35s ease;
+    }
+
+    .card-rps .icon-showcase {
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.16) 0%, rgba(15, 23, 42, 0.4) 75%);
+      border: 1px solid rgba(0, 243, 255, 0.18);
+      text-shadow: 0 0 20px rgba(0, 243, 255, 0.45);
+    }
+
+    .card-dice .icon-showcase {
+      background: radial-gradient(circle, rgba(255, 0, 200, 0.16) 0%, rgba(15, 23, 42, 0.4) 75%);
+      border: 1px solid rgba(255, 0, 200, 0.18);
+      text-shadow: 0 0 20px rgba(255, 0, 200, 0.45);
+    }
+
+    .game-card:hover .icon-showcase {
+      transform: scale(1.04);
+    }
+
+    /* 遊戲標題與介紹 */
+    .game-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .game-desc {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      flex: 1;
+    }
+
+    /* =========================================
+       「開始遊玩」霓虹按鈕
+       ========================================= */
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.95rem 1.5rem;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      color: #050814;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .card-rps .play-btn {
+      background: linear-gradient(135deg, #00f3ff 0%, #00b8ff 100%);
+      box-shadow: 0 6px 20px rgba(0, 243, 255, 0.35);
+    }
+
+    .card-rps .play-btn:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 8px 28px rgba(0, 243, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .card-dice .play-btn {
+      background: linear-gradient(135deg, #ff00c8 0%, #b5179e 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(255, 0, 200, 0.35);
+    }
+
+    .card-dice .play-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 8px 28px rgba(255, 0, 200, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .play-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 按鈕箭頭微動畫 */
+    .btn-arrow {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .play-btn:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    /* =========================================
+       頁尾樣式
+       ========================================= */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.75rem 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(7, 10, 20, 0.65);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================
+       關鍵影格動畫
+       ========================================= */
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       響應式設計 (手機與平板適配)
+       ========================================= */
+    @media (max-width: 768px) {
+      .container {
+        padding: 2rem 1.15rem 2.5rem;
+      }
+
+      .hero-header {
+        margin-bottom: 2.25rem;
+      }
+
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .game-card {
+        padding: 1.75rem 1.4rem;
+        border-radius: 20px;
+      }
+
+      .icon-showcase {
+        height: 96px;
+        font-size: 2.6rem;
+      }
+
+      .game-title {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 頁首與大廳標題 -->
+    <header class="hero-header">
+      <div class="lobby-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>GAME LOBBY ONLINE</span>
+      </div>
+      <h1 class="main-title">67的遊戲基地</h1>
+      <p class="subtitle">選擇你的戰場，挑戰最高榮耀！</p>
+    </header>
+
+    <!-- 遊戲卡片清單 -->
+    <section class="games-grid" aria-label="遊戲列表">
+      <!-- 卡片一：猜拳終極大對決 -->
+      <article class="game-card card-rps">
+        <div class="card-meta">
+          <span class="card-tag">GAME 01</span>
+          <span class="player-count">心理戰 · 反應對決</span>
+        </div>
+        <div class="icon-showcase" role="img" aria-label="剪刀石頭布圖示">
+          ✊✌️✋
+        </div>
+        <h2 class="game-title">猜拳終極大對決</h2>
+        <p class="game-desc">
+          經典剪刀石頭布的極致對決！考驗你的心理戰與反應力，誰才是真正的猜拳之王？
+        </p>
+        <a href="rps.html" class="play-btn">
+          <span>開始遊玩</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </article>
+
+      <!-- 卡片二：擲雙骰子大對決 -->
+      <article class="game-card card-dice">
+        <div class="card-meta">
+          <span class="card-tag">GAME 02</span>
+          <span class="player-count">運氣 · 膽識比拚</span>
+        </div>
+        <div class="icon-showcase" role="img" aria-label="雙骰子圖示">
+          🎲🎲
+        </div>
+        <h2 class="game-title">擲雙骰子大對決</h2>
+        <p class="game-desc">
+          運氣與膽識的雙重考驗！擲出雙骰子，挑戰最高點數，體驗緊張刺激的瞬間翻盤快感！
+        </p>
+        <a href="dice.html" class="play-btn">
+          <span>開始遊玩</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </article>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer>
+    <p>© 2026 67的遊戲基地 | 準備好開玩了嗎？</p>
+  </footer>
+</body>
+</html>
